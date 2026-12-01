@@ -26,7 +26,7 @@ spring:
 logging:
   level:
     root: info
-    com.fin.doc: DEBUG
+    fin.doc.assistant: DEBUG
     org.springframework.ai: DEBUG # видеть, что происходит внутри Spring AI
 
 resilience4j:

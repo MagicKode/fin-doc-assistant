@@ -41,7 +41,9 @@ public class DocumentIngestionServiceImpl implements DocumentIngestionService {
         //   // TokenTextSplitter режет текст по токенам (примерно 800 токенов на кусок)
         // Это нужно, чтобы влезть в контекстное окно модели и сохранить смысл.
         TokenTextSplitter splitter = TokenTextSplitter.builder()
-                .withChunkSize(50)
+                .withChunkSize(30)
+                .withMinChunkSizeChars(10)
+                .withMinChunkLengthToEmbed(5)
                 .build();
         List<Document> splitDocuments = splitter.split(documents);
 

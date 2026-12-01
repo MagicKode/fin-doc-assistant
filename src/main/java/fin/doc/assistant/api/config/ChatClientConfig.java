@@ -2,8 +2,10 @@ package fin.doc.assistant.api.config;
 
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
+@Configuration
 public class ChatClientConfig {
 
     @Bean

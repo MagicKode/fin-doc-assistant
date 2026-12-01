@@ -18,7 +18,7 @@ public class FinancialExtractionServiceImpl implements FinancialExtractionServic
     private static final Logger log = LoggerFactory.getLogger(FinancialExtractionServiceImpl.class);
     private final ChatClient chatClient;
 
-    private final ExecutorService executorService = Executors.newFixedThreadPool(5);
+    private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
 
     public FinancialExtractionServiceImpl(ChatClient.Builder clientBuilder) {
         this.chatClient = clientBuilder.build();

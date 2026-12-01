@@ -17,9 +17,8 @@ public class AiExceptionHandler {
     @ExceptionHandler(value = {Exception.class})
     public ProblemDetail handleException(Exception ex) {
         log.error("LLM extraction failed: ", ex);
-        var pd = ProblemDetail.forStatus(502);
-        pd.setTitle("LLM returned malformed response");
-        pd.setDetail("Не удалось получить валидный FinancialReport после ретраев. Проверь лог.");
+        var pd = ProblemDetail.forStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+        pd.setTitle("Internal Server Error");
         return pd;
     }
 
