@@ -1,15 +1,22 @@
 package fin.doc.assistant.api.chat.controller;
 
+import fin.doc.assistant.api.chat.dto.DocumentIngestResponse;
 import fin.doc.assistant.api.chat.dto.FinancialReport;
 import fin.doc.assistant.api.service.DocumentIngestionService;
 import fin.doc.assistant.api.service.DocumentationSearchService;
 import fin.doc.assistant.api.service.RagService;
 import fin.doc.assistant.api.service.impl.FinancialExtractionServiceImpl;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import javax.swing.text.html.parser.Entity;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -39,10 +46,15 @@ public class ChatController {
         return financialExtractionServiceImpl.extractAsync(message);
     }
 
-    @PostMapping("/ingest")
-    public String ingestDocument(@RequestParam String fileName) {
-        documentIngestionService.ingestTextFile(fileName);
-        return "Документ успешно загружен и нарезан";
+    @PostMapping(value = "/ingest", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<DocumentIngestResponse> ingestDocument(@RequestParam("file") MultipartFile file) {
+        int chunksCount = documentIngestionService.ingestFile(file);
+        DocumentIngestResponse response = new DocumentIngestResponse(
+                "success",
+                Objects.requireNonNullElse(file.getOriginalFilename(), "unknown"),
+                chunksCount
+        );
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/search")

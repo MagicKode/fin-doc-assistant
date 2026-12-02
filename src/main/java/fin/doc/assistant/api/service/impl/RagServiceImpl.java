@@ -21,12 +21,13 @@ public class RagServiceImpl implements RagService {
     private final DocumentationSearchService documentationSearchService;
     private final ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor();
     private static final String RAG_SYSTEM_PROMPT = """
-            Ты — финансовый ассистент. Отвечай на вопрос пользователя СТРОГО на основе приведенного ниже контекста.
-                        Если в контексте нет информации для ответа, ответь: "В предоставленных документах нет информации для ответа на этот вопрос."
-                        Не выдумывай факты и не используй внешние знания.
+                You are a financial assistant. Answer the user's question STRICTLY based on the context provided below.
+                If the context does not contain enough information to answer the question, respond with:
+                "The provided documents do not contain information to answer this question."
+                Do not fabricate facts or rely on external knowledge.
             
-                        Контекст:
-                        {context}
+                Context:
+                {context}
             """;
 
     public RagServiceImpl(ChatClient.Builder clientBuilder, DocumentationSearchService documentationSearchService) {
@@ -42,12 +43,12 @@ public class RagServiceImpl implements RagService {
         return CompletableFuture.supplyAsync(() -> {
             List<String> relevantChunks = documentationSearchService.search(question);
             if (relevantChunks.isEmpty()) {
-                log.info("По запросу '{}' не найдено релевантных фрагментов в БД", question);
-                return "В предоставленных документах нет информации для ответа на этот вопрос.";
+                log.info("No relevant document chunks found in vector store for query: '{}'", question);
+                return "The provided documents do not contain information to answer this question.";
             }
 
             String context = String.join("\n---\n", relevantChunks);
-            log.debug("Сформирован контекст из {} фрагментов", relevantChunks.size());
+            log.debug("Built context from {} retrieved chunks", relevantChunks.size());
 
             return chatClient.prompt()
                     .system(s -> s.text(RAG_SYSTEM_PROMPT).param("context", context))
@@ -59,9 +60,9 @@ public class RagServiceImpl implements RagService {
 
     @Override
     public CompletableFuture<String> fallback(String question, Throwable ex) {
-        log.error("RAG fallback сработал для вопроса '{}'. Причина: {}", question, ex.getMessage());
+        log.error("RAG fallback triggered for question '{}'. Reason: {}", question, ex.getMessage());
         return CompletableFuture.completedFuture(
-                "Сервис временно недоступен. Попробуйте повторить запрос позже."
+                "The service is temporarily unavailable. Please try again later."
         );
     }
 }

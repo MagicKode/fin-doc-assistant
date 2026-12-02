@@ -1,5 +1,7 @@
 package fin.doc.assistant.api.service;
 
+import org.springframework.web.multipart.MultipartFile;
+
 public interface DocumentIngestionService {
-    void ingestTextFile(String filePath);
+    int ingestFile(MultipartFile filePath);
 }

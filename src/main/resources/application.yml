@@ -22,6 +22,11 @@ spring:
         dimensions: 384
         initialize-schema: true
 
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
   # Логирование
 logging:
   level:
@@ -54,4 +59,3 @@ resilience4j:
         failure-rate-threshold: 50 # Если 50% (т.е. 3 из 5) упали — размыкаем цепь
         wait-duration-in-open-state:
           seconds: 30 # Держим цепь разомкнутой 30 секунд (не стучимся к Groq)
-

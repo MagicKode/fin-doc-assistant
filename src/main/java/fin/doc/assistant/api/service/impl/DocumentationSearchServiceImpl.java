@@ -23,7 +23,7 @@ public class DocumentationSearchServiceImpl implements DocumentationSearchServic
 
     @Override
     public List<String> search(String query) {
-        logger.debug("Выполняем векторный поиск по запросу: {}", query);
+        logger.debug("Executing vector similarity search for query: '{}'", query);
         SearchRequest request = SearchRequest.builder()
                 .query(query)
                 .topK(3)
